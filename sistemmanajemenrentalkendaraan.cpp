@@ -9,14 +9,14 @@ struct Kendaraan {
     string merek;
     string platNomor;
     double tarifPerHari;
-    string status; // "Tersedia" atau "Disewa"
+    string status; 
 };
 
 struct Pelanggan {
     string idMember;
     string nama;
     string noTelepon;
-    int jumlahSewa; // atribut numerik tambahan
+    int jumlahSewa; 
 };
 
 struct Penyewaan {
