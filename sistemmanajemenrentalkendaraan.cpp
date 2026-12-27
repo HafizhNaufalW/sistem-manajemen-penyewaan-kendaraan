@@ -216,7 +216,6 @@ void deleteRelation(ListParent &LP, string platNomor, string idMember) {
     cout << "[OK] Relasi penyewaan berhasil dihapus.\n";
 }
 
-// Helper: hapus semua relasi pada satu parent
 void hapusSemuaRelasiParent(ElmParent* P) {
     ElmRelasi* curr = P->firstRelasi;
     while (curr != nullptr) {
@@ -262,7 +261,6 @@ void deleteParent(ListParent &LP, string platNomor) {
     cout << "[OK] Data kendaraan beserta relasinya berhasil dihapus.\n";
 }
 
-// Helper: putuskan semua relasi di seluruh parent yang menunjuk ke child tertentu
 void putuskanRelasiKeChild(ListParent &LP, ElmChild* targetChild) {
     ElmParent* P = LP.first;
     while (P != nullptr) {
