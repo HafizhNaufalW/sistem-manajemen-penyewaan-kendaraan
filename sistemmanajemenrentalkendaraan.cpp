@@ -9,14 +9,14 @@ struct Kendaraan {
     string merek;
     string platNomor;
     double tarifPerHari;
-    string status; 
+    string status;
 };
 
 struct Pelanggan {
     string idMember;
     string nama;
     string noTelepon;
-    int jumlahSewa; 
+    int jumlahSewa;
 };
 
 struct Penyewaan {
@@ -85,7 +85,7 @@ ElmRelasi* alokasiRelasi(Penyewaan x, ElmChild* targetChild) {
     return R;
 }
 
-// ===================== (g) FIND ELEMENT PARENT =====================
+// ===================== (g) FIND ELEMENT PARENT BY PLAT =====================
 ElmParent* findParent(ListParent LP, string platNomor) {
     ElmParent* P = LP.first;
     while (P != nullptr) {
@@ -95,6 +95,29 @@ ElmParent* findParent(ListParent LP, string platNomor) {
         P = P->next;
     }
     return nullptr;
+}
+
+// ===================== (g2) FIND ELEMENT PARENT BY MEREK =====================
+void findParentByMerek(ListParent LP, string merek) {
+    string target = merek;
+    transform(target.begin(), target.end(), target.begin(), ::tolower);
+
+    ElmParent* P = LP.first;
+    int count = 0;
+    while (P != nullptr) {
+        string currMerek = P->info.merek;
+        transform(currMerek.begin(), currMerek.end(), currMerek.begin(), ::tolower);
+        if (currMerek.find(target) != string::npos) {
+            count++;
+            cout << count << ". [" << P->info.platNomor << "] " << P->info.merek
+                 << " | Tarif/Hari: Rp" << P->info.tarifPerHari
+                 << " | Status: " << P->info.status << "\n";
+        }
+        P = P->next;
+    }
+    if (count == 0) {
+        cout << "Data kendaraan dengan merek \"" << merek << "\" tidak ditemukan.\n";
+    }
 }
 
 // ===================== (h) FIND ELEMENT CHILD =====================
@@ -622,7 +645,7 @@ int main() {
         cout << "4.  Delete Kendaraan (Parent)\n";
         cout << "5.  Delete Pelanggan (Child)\n";
         cout << "6.  Delete Relasi Penyewaan\n";
-        cout << "7.  Find Kendaraan (Parent)\n";
+        cout << "7.  Find Kendaraan (Parent - Plat & Merek)\n";
         cout << "8.  Find Pelanggan (Child)\n";
         cout << "9.  Find Relasi (Parent & Child)\n";
         cout << "10. Show All Kendaraan (List Parent)\n";
@@ -682,13 +705,72 @@ int main() {
             cout << "ID Member Pelanggan: "; getline(cin, id);
             deleteRelation(LP, plat, id);
         } else if (pilihan == 7) {
-            string plat;
-            cout << "Cari Plat Nomor: "; getline(cin, plat);
-            ElmParent* P = findParent(LP, plat);
-            if (P != nullptr) {
-                cout << "Ketemu: " << P->info.merek << " (" << P->info.platNomor << ") - " << P->info.status << "\n";
+            int mode;
+            cout << "Cari berdasarkan:\n";
+            cout << "  1. Plat Nomor (detail)\n";
+            cout << "  2. Merek Kendaraan (detail)\n";
+            cout << "Pilih: ";
+            if (!(cin >> mode)) {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "[!] Input harus berupa angka.\n";
+                continue;
+            }
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            if (mode == 1) {
+                string plat;
+                cout << "Cari Plat Nomor: "; getline(cin, plat);
+                ElmParent* P = findParent(LP, plat);
+                if (P != nullptr) {
+                    int relasiCount = 0;
+                    ElmRelasi* R = P->firstRelasi;
+                    while (R != nullptr) {
+                        relasiCount++;
+                        R = R->next;
+                    }
+                    cout << "\n--- Detail Kendaraan ---\n";
+                    cout << "Merek        : " << P->info.merek << "\n";
+                    cout << "Plat Nomor   : " << P->info.platNomor << "\n";
+                    cout << "Tarif / Hari : Rp" << P->info.tarifPerHari << "\n";
+                    cout << "Status       : " << P->info.status << "\n";
+                    cout << "Jumlah Relasi: " << relasiCount << "\n";
+                } else {
+                    cout << "Data kendaraan tidak ditemukan.\n";
+                }
+            } else if (mode == 2) {
+                string merek;
+                cout << "Cari Merek Kendaraan: "; getline(cin, merek);
+                string target = merek;
+                transform(target.begin(), target.end(), target.begin(), ::tolower);
+
+                ElmParent* P = LP.first;
+                int ketemu = 0;
+                while (P != nullptr) {
+                    string currMerek = P->info.merek;
+                    transform(currMerek.begin(), currMerek.end(), currMerek.begin(), ::tolower);
+                    if (currMerek.find(target) != string::npos) {
+                        int relasiCount = 0;
+                        ElmRelasi* R = P->firstRelasi;
+                        while (R != nullptr) {
+                            relasiCount++;
+                            R = R->next;
+                        }
+                        ketemu++;
+                        cout << "\n--- Detail Kendaraan #" << ketemu << " ---\n";
+                        cout << "Merek        : " << P->info.merek << "\n";
+                        cout << "Plat Nomor   : " << P->info.platNomor << "\n";
+                        cout << "Tarif / Hari : Rp" << P->info.tarifPerHari << "\n";
+                        cout << "Status       : " << P->info.status << "\n";
+                        cout << "Jumlah Relasi: " << relasiCount << "\n";
+                    }
+                    P = P->next;
+                }
+                if (ketemu == 0) {
+                    cout << "Data kendaraan dengan merek \"" << merek << "\" tidak ditemukan.\n";
+                }
             } else {
-                cout << "Data kendaraan tidak ditemukan.\n";
+                cout << "[!] Pilihan pencarian tidak valid.\n";
             }
         } else if (pilihan == 8) {
             string id;
